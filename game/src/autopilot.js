@@ -66,21 +66,21 @@ function turnRoll(game) {
   return ((n ^ n >>> 15) >>> 0) / 4294967296;
 }
 
-function destination(game) {
+function destination(game, useShortcut) {
   const region = currentRegion(game);
   const quest = game.pass.quest;
   const { from, to, gear } = game.pass.shortcut;
   if (game.questDone) {
-    return game.region === to && game.region > from && game.gear.has(gear) ? region.shortcutPoint : region.entry;
+    return useShortcut && game.region === to && game.region > from && game.gear.has(gear) ? region.shortcutPoint : region.entry;
   }
   return region.entities.find(entity => entity.type === 'gear' || entity.type === 'clue') ??
     (game.region === quest.region ? quest.landmark : region.entities.find(entity =>
       entity.type === 'ration' || entity.type === 'piton')) ?? region.exit;
 }
 
-export function choosePlay(game) {
+export function choosePlay(game, useShortcut = true) {
   if (game.over) return '.';
-  const target = destination(game);
+  const target = destination(game, useShortcut);
   const foe = nearestFoe(game);
   const gap = foe ? distance(foe, game.pos) : Infinity;
   const intent = foe ? intentOf(foe, game) : null;

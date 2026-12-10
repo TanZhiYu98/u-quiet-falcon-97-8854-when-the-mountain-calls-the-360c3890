@@ -1,5 +1,6 @@
 import { DIRECTIONS, distance, samePoint, tileAt } from './regiongen.js';
 import { TUNING } from './tuning.js';
+import { canEnter, slides } from './gear.js';
 
 const names = { w: 'Rime wolf', g: 'Scree goat', b: 'Hollow bandit', m: 'Cave moth', B: 'Hollow beast' };
 export const FOES = Object.fromEntries(Object.entries(names).map(([kind, name]) => [
@@ -36,6 +37,29 @@ export function intentOf(foe, game) {
 export function hurt(game, amount, cause) {
   game.hp = Math.max(0, game.hp - amount);
   game.cause = cause;
+}
+
+export function slidePlayer(game, region, vector, events) {
+  while (slides(tileAt(region, game.pos), game.gear)) {
+    const next = shifted(game.pos, vector);
+    if (!canEnter(tileAt(region, next), game.gear) ||
+      region.foes.some(foe => live(foe) && samePoint(next, foe))) {
+      hurt(game, 2, 'slid into rock on the glacier');
+      events.push('Ice slide ends in a collision. −2 HP.');
+      break;
+    }
+    Object.assign(game.pos, next);
+  }
+}
+
+export function terrainAfterTurn(game, turn, events) {
+  const region = currentRegion(game);
+  if (game.slid && game.hp > 0) slidePlayer(game, region, game.slid, events);
+  delete game.slid;
+  if (game.hp > 0 && region.cold && !game.gear.has('cloak') && turn % TUNING.coldEvery === 0) {
+    hurt(game, 1, 'succumbed to the cold');
+    events.push('Bitter cold. −1 HP.');
+  }
 }
 
 function openForFoe(region, foe, p) {
@@ -140,7 +164,7 @@ export function foeAct(foe, game, events) {
       foe.phase = 0;
       break;
     case 'circle':
-      if (gap > 2) pace(game, foe);
+      if (gap > 2 && !foe.ledge) pace(game, foe);
       if (gap <= 2) foe.phase = 1;
       break;
     case 'lunge':
@@ -149,7 +173,7 @@ export function foeAct(foe, game, events) {
         events.push(`Lunge hits for ${intent.dmg} HP.`);
         foe.phase = 0;
       } else if (gap > 2) {
-        pace(game, foe);
+        if (!foe.ledge) pace(game, foe);
         foe.phase = 0;
       }
       break;

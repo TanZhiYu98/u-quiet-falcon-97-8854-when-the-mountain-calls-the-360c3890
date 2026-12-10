@@ -3,7 +3,7 @@ import { generatePass } from './passgen.js';
 import { canEnter, GEAR, slides } from './gear.js';
 import { closestObjective, transformPass } from './changes.js';
 import { distance, samePoint, tileAt } from './regiongen.js';
-import { currentRegion, foeAct, hurt, live, shifted } from './enemies.js';
+import { currentRegion, foeAct, live, shifted, slidePlayer, terrainAfterTurn } from './enemies.js';
 import { nearestFoe, resolveAction } from './encounter.js';
 import { TUNING } from './tuning.js';
 
@@ -60,19 +60,6 @@ function collect(game, region, events) {
       break;
     case 'rumor': game.rumorRead = true; events.push(game.pass.quest.rumor.text); break;
     case 'relic': game.relicFound = true; break;
-  }
-}
-
-function slidePlayer(game, region, vector, events) {
-  while (slides(tileAt(region, game.pos), game.gear)) {
-    const next = shifted(game.pos, vector);
-    if (!canEnter(tileAt(region, next), game.gear) ||
-      region.foes.some(foe => live(foe) && samePoint(next, foe))) {
-      hurt(game, 2, 'slid into rock on the glacier');
-      events.push('Ice slide ends in a collision. −2 HP.');
-      break;
-    }
-    Object.assign(game.pos, next);
   }
 }
 
@@ -168,10 +155,7 @@ export function step(game, cmd) {
       foeAct(foe, game, events);
       if (foe.seen && distance(foe, game.pos) <= 5) game.encounters.add(foe.id);
     }
-  }
-  if (game.slid) {
-    slidePlayer(game, region, game.slid, events);
-    delete game.slid;
+    terrainAfterTurn(game, game.turn, events);
   }
   if (!switched) {
     const settled = liveBefore.filter(id => region.foes.some(foe => foe.id === id && !live(foe))).length;
@@ -179,10 +163,6 @@ export function step(game, cmd) {
       const method = Array.isArray(cmd) ? 'Step' : cmd;
       game.tally[method] = (game.tally[method] ?? 0) + settled;
     }
-  }
-  if (region.cold && !game.gear.has('cloak') && game.turn % TUNING.coldEvery === 0 && !game.over) {
-    hurt(game, 1, 'succumbed to the cold');
-    events.push('Bitter cold. −1 HP.');
   }
   if (game.hp <= 0) finish(game, 'death', game.cause);
   else if (!game.over) updateQuest(game, events);

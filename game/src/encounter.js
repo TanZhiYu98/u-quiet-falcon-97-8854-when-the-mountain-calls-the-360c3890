@@ -1,4 +1,4 @@
-import { currentRegion, direction, displace, foeAct, live, shifted, sight } from './enemies.js';
+import { currentRegion, direction, displace, foeAct, live, shifted, sight, terrainAfterTurn } from './enemies.js';
 import { DIRECTIONS, distance, tileAt } from './regiongen.js';
 import { TUNING } from './tuning.js';
 
@@ -105,6 +105,7 @@ export function simulate(game, action) {
   const result = apply(next, region.foes.find(enemy => enemy.id === foe.id), key);
   const events = [`${VERBS[key]}. ${result.text}.`];
   for (const enemy of region.foes) foeAct(enemy, next, events);
+  terrainAfterTurn(next, game.turn + 1, events);
   return { game: next, events, ...result };
 }
 

@@ -83,6 +83,7 @@ export function generateRegion(rng, biome, { number, gear, quest, shortcut }) {
   if (number > 1) {
     const x = gorge ? 26 : 23;
     foes.push(makeFoe(kind, number * 10, x, route[x].y));
+    if (gorge) foes[0].ledge = true;
     if (kind === 'm') foes.push(makeFoe('m', number * 10 + 1, x + 1, route[x + 1].y));
     else if (!gorge && rng() < TUNING.secondFoeChance) {
       foes.push(makeFoe(fauna[Math.floor(rng() * fauna.length)], number * 10 + 1, 43, route[43].y));

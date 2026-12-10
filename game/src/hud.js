@@ -64,7 +64,7 @@ function actionCost(action) {
   return Object.entries(action.cost).filter(([, value]) => value).map(([key, n]) => `${n} ${tokens[key]}`).join(' + ') || '0';
 }
 
-export function drawPanel(ctx, game) {
+export function drawPanel(ctx, game, shot = '') {
   const x = 878;
   const region = currentRegion(game);
   fill(ctx, C.rule, 868, 66, 1, 600);
@@ -104,7 +104,7 @@ export function drawPanel(ctx, game) {
   y += 45;
   fill(ctx, C.rule, x, y - 10, 382, 1);
   const foe = nearestFoe(game);
-  if (foe && !region.change) {
+  if (foe && shot !== 'return' && shot !== 'gate') {
     const intent = intentOf(foe, game);
     type(ctx, `${foeName(foe)}  ${foe.hp} HP`, x, y + 12, 23, C.danger, true);
     type(ctx, `NEXT  ${intent.kind.toUpperCase()}${intent.dmg ? ` ${intent.dmg} HP` : ''}`, x, y + 37, 19, C.danger, true);
@@ -115,7 +115,7 @@ export function drawPanel(ctx, game) {
       fill(ctx, i % 2 ? C.paper : C.shade, x, baseline - 19, 382, step - 3);
       type(ctx, action.key, x + 6, baseline, 18, C.ink, true);
       type(ctx, action.verb, x + 27, baseline, 17, C.ink, true);
-      type(ctx, action.text, x + 91, baseline, 16);
+      type(ctx, action.text, x + 97, baseline, 16);
       right(ctx, actionCost(action), x + 376, baseline, 16, C.danger, true);
     });
     if (options.length <= 5) type(ctx, 'Arrows / Step, flank or retreat', x, y + 74 + options.length * step, 16);
@@ -124,14 +124,17 @@ export function drawPanel(ctx, game) {
   if (region.change) {
     type(ctx, region.change.name, x, y + 16, 25, C.change, true);
     type(ctx, 'OUTBOUND', x, y + 53, 16);
-    type(ctx, region.change.before.replaceAll(' ', '.'), x, y + 81, 23);
+    type(ctx, region.change.before, x, y + 81, 23);
     type(ctx, 'RETURN', x, y + 114, 16, C.change, true);
     fill(ctx, '#E7DEF0', x, y + 124, 382, 30);
-    type(ctx, region.change.after.replaceAll(' ', '.'), x, y + 148, 23, C.change);
+    type(ctx, region.change.after, x, y + 148, 23, C.change);
     for (const [i, line] of game.journal.slice(-4).entries()) {
       type(ctx, line, x, y + 183 + i * 24, 18, C.change);
     }
     if (foe) type(ctx, `${foeName(foe)} · ${intentOf(foe, game).kind.toUpperCase()}`, x, 650, 17, C.danger);
+    else if (game.region === game.pass.shortcut.to && game.gear.has(game.pass.shortcut.gear)) {
+      type(ctx, `Enter at + / Rope shortcut to R${game.pass.shortcut.from}`, x, 650, 17, C.change);
+    }
     return;
   }
   const glyph = region.biome === 'Glacier Tongue' ? '~' : region.biome === 'Rope Gorge' ? ':' : '?';

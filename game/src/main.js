@@ -5,13 +5,16 @@ import { drawMap, fill } from './render.js';
 import { PALETTE } from './glyphs.js';
 import { currentRegion, foeName, intentOf } from './enemies.js';
 import { listActions, nearestFoe } from './encounter.js';
+import { stageShot, SHOT_SEED } from './shots.js';
 
 const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const status = document.querySelector('[role=status]');
 const query = new URLSearchParams(location.search);
-let game = createGame(query.get('seed'));
-let banner = '';
+let shot = query.get('shot') ?? '';
+const staged = shot ? stageShot(shot, query.get('seed') ?? SHOT_SEED) : null;
+const game = staged?.game ?? createGame(query.get('seed'));
+let banner = staged?.banner ?? '';
 
 function describe() {
   const region = currentRegion(game);
@@ -31,7 +34,7 @@ function paint() {
   if (game.over) drawEnd(ctx, game);
   else {
     drawMap(ctx, game);
-    drawPanel(ctx, game);
+    drawPanel(ctx, game, shot);
     drawBanner(ctx, banner || game.log.at(-1), Boolean(banner));
   }
   const foe = nearestFoe(game);
@@ -48,7 +51,8 @@ window.addEventListener('keydown', event => {
   const region = game.region;
   const turn = game.turn;
   step(game, command);
-  if (turn !== game.turn) {
+  if (turn !== game.turn || command === 'R' || command === 'New') {
+    shot = '';
     banner = region !== game.region && currentRegion(game).change && game.questDone
       ? 'The pass has changed behind you' : '';
     paint();
