@@ -64,7 +64,7 @@ function actionCost(action) {
   return Object.entries(action.cost).filter(([, value]) => value).map(([key, n]) => `${n} ${tokens[key]}`).join(' + ') || '0';
 }
 
-export function drawPanel(ctx, game, shot = '') {
+export function drawPanel(ctx, game) {
   const x = 878;
   const region = currentRegion(game);
   fill(ctx, C.rule, 868, 66, 1, 600);
@@ -104,7 +104,7 @@ export function drawPanel(ctx, game, shot = '') {
   y += 45;
   fill(ctx, C.rule, x, y - 10, 382, 1);
   const foe = nearestFoe(game);
-  if (foe && shot !== 'return' && shot !== 'gate') {
+  if (foe) {
     const intent = intentOf(foe, game);
     type(ctx, `${foeName(foe)}  ${foe.hp} HP`, x, y + 12, 23, C.danger, true);
     type(ctx, `NEXT  ${intent.kind.toUpperCase()}${intent.dmg ? ` ${intent.dmg} HP` : ''}`, x, y + 37, 19, C.danger, true);
@@ -131,8 +131,7 @@ export function drawPanel(ctx, game, shot = '') {
     for (const [i, line] of game.journal.slice(-4).entries()) {
       type(ctx, line, x, y + 183 + i * 24, 18, C.change);
     }
-    if (foe) type(ctx, `${foeName(foe)} · ${intentOf(foe, game).kind.toUpperCase()}`, x, 650, 17, C.danger);
-    else if (game.region === game.pass.shortcut.to && game.gear.has(game.pass.shortcut.gear)) {
+    if (game.region === game.pass.shortcut.to && game.gear.has(game.pass.shortcut.gear)) {
       type(ctx, `Enter at + / Rope shortcut to R${game.pass.shortcut.from}`, x, 650, 17, C.change);
     }
     return;

@@ -49,6 +49,7 @@ function collect(game, region, events) {
   switch (entity.type) {
     case 'gear':
       game.gear.add(entity.id);
+      region.tiles[entity.y][entity.x] = '.';
       if (entity.id === 'lantern') game.inv.oil = 3;
       events.push(`${GEAR[entity.id].name} found. ${GEAR[entity.id].use}.`);
       break;

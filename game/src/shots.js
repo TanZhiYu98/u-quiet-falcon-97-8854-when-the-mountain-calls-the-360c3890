@@ -7,7 +7,7 @@ import { distance, samePoint } from './regiongen.js';
 export const SHOT_SEED = '35';
 const fallbackSeeds = ['4417', '1203', '77', '9001'];
 const messages = {
-  cover: 'A rime wolf blocks the gorge — four ways through',
+  cover: 'A rime wolf blocks the gorge — five ways through',
   gate: 'Crampons found — the glacier can be crossed',
   return: 'The pass has changed behind you',
   end: ''

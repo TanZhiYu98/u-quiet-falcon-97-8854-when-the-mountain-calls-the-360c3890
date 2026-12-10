@@ -11,7 +11,7 @@ const canvas = document.querySelector('canvas');
 const ctx = canvas.getContext('2d');
 const status = document.querySelector('[role=status]');
 const query = new URLSearchParams(location.search);
-let shot = query.get('shot') ?? '';
+const shot = query.get('shot');
 const staged = shot ? stageShot(shot, query.get('seed') ?? SHOT_SEED) : null;
 const game = staged?.game ?? createGame(query.get('seed'));
 let banner = staged?.banner ?? '';
@@ -34,7 +34,7 @@ function paint() {
   if (game.over) drawEnd(ctx, game);
   else {
     drawMap(ctx, game);
-    drawPanel(ctx, game, shot);
+    drawPanel(ctx, game);
     drawBanner(ctx, banner || game.log.at(-1), Boolean(banner));
   }
   const foe = nearestFoe(game);
@@ -52,7 +52,6 @@ window.addEventListener('keydown', event => {
   const turn = game.turn;
   step(game, command);
   if (turn !== game.turn || command === 'R' || command === 'New') {
-    shot = '';
     banner = region !== game.region && currentRegion(game).change && game.questDone
       ? 'The pass has changed behind you' : '';
     paint();
