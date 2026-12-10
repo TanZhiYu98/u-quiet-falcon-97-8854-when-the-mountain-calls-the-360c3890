@@ -84,7 +84,7 @@ export function generateRegion(rng, biome, { number, gear, quest, shortcut }) {
     const x = gorge ? 26 : 23;
     foes.push(makeFoe(kind, number * 10, x, route[x].y));
     if (kind === 'm') foes.push(makeFoe('m', number * 10 + 1, x + 1, route[x + 1].y));
-    else if (!gorge && rng() < 0.43) {
+    else if (!gorge && rng() < TUNING.secondFoeChance) {
       foes.push(makeFoe(fauna[Math.floor(rng() * fauna.length)], number * 10 + 1, 43, route[43].y));
     }
   }
@@ -95,8 +95,8 @@ export function generateRegion(rng, biome, { number, gear, quest, shortcut }) {
       tiles[quest.landmark.y + 1][landmarkX + 1] = ':';
     }
   }
-  const supply = number % 2 ? 'ration' : 'piton';
-  entities.push({ ...route[49], type: supply });
+  if (number % TUNING.rationSpacing === 1) entities.push({ ...route[49], type: 'ration' });
+  else if (number % TUNING.pitonSpacing === 0) entities.push({ ...route[49], type: 'piton' });
   const shortcutPoint = [shortcut.from, shortcut.to].includes(number)
     ? mark(number === shortcut.from ? 45 : 5, '+') : null;
   return {

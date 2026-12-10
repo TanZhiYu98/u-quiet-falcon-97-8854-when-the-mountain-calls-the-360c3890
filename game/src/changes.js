@@ -1,6 +1,7 @@
 import { regionRng } from './rng.js';
 import { live } from './enemies.js';
 import { makeFoe } from './regiongen.js';
+import { TUNING } from './tuning.js';
 
 export function closestObjective(game, region) {
   switch (game.pass.quest.kind) {
@@ -50,7 +51,7 @@ export function transformPass(game) {
     }
     if (change === 'Pack returned') {
       const p = region.route[31];
-      region.foes.push({ ...makeFoe('w', 100 + n, p.x, p.y), hp: 6, leader: true });
+      region.foes.push({ ...makeFoe('w', 100 + n, p.x, p.y), hp: TUNING.returnLeaderHp, leader: true });
     }
     region.change = { name: change, before, after: strip() };
     game.journal.push(`R${n}  ${change}`);

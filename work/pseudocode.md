@@ -309,6 +309,7 @@ tools/shoot.mjs         local capture via headless Chrome (not shipped in game/)
 - [ ] Commit (README, main.ts, vendor, screenshots, shots.json).
 
 ## Open questions / risks (what was checked, what wasn't)
+- **Stage 2 balance probes:** T2 fails for cave moths. Striking through an adjacent pair costs 1 HP against the 3–7.2 HP target at their specified 2 HP and 1 damage. T5 measures 53.1% against the 70% target. T4 passed. The local 200-seed simulation reached objectives in 75%, victories in 44%, and deaths in 56%.
 - **PERSONA.md read in the review session (2026-12-10).** Its rules are now in Global constraints. The plan was amended only where they required it: no copying or re-typing starter code, honest reporting of failures, and no secrets.
 - **OPEN, needs Zane: `vendor/makefun-game.ts` vs the no-copy rule.** RULES.txt says main.ts must call `buildDossier` from makefun-game.ts *unchanged*, and the gate rebuilds the dossier with that library and compares byte for byte. PERSONA.md forbids copying code into the repo or re-typing code we were shown. These can't both hold for this one file, so Task 9 is blocked until Zane decides. Options: (a) approve copying this single kit library verbatim as a vendored dependency (it's not our authored code, and the transcript gate would count it as not-authored); (b) some other route Zane prefers. Don't resolve this without him.
 - **Leaderboard not fetched** (curl needed approval). The gap to rivals is unverified; the bounty is blind regardless.
